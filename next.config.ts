@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: 'export',
-  basePath: '/RealEstateBroker',
+  // Remove basePath for GitHub Pages when repo name matches
+  // basePath: '/RealEstateBroker',
   images: {
     unoptimized: true,
   },
