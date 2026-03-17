@@ -1,2 +1,0 @@
-:HL["/RealEstateBroker/_next/static/chunks/af1dc9b09eeff492.css","style"]
-0:{"buildId":"qbVNtyq2gjQidMrjN0EXU","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"about","paramType":null,"paramKey":"about","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":true},"staleTime":300}

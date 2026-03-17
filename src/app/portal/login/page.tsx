@@ -27,68 +27,53 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0f0f1a] px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-serif text-white mb-2">
-            Broker <span className="text-[#c9a959]">Portal</span>
-          </h1>
-          <p className="text-[#a0a0b0]">Sign in to manage your properties</p>
+    <div className="container">
+      <h1>Broker Login</h1>
+      
+      {error && (
+        <div className="card" style={{ backgroundColor: '#ffe6e6', borderColor: '#ff9999' }}>
+          <p style={{ color: '#cc0000', margin: '0' }}>{error}</p>
         </div>
+      )}
 
-        <div className="bg-[#1f1f35] rounded-xl p-8 border border-white/5">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-white text-sm font-medium mb-2">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-[#1a1a2e] border border-white/10 rounded-lg text-white placeholder-[#a0a0b0] focus:outline-none focus:border-[#c9a959]"
-                placeholder="broker@luxeestates.com"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-white text-sm font-medium mb-2">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-[#1a1a2e] border border-white/10 rounded-lg text-white placeholder-[#a0a0b0] focus:outline-none focus:border-[#c9a959]"
-                placeholder="••••••••"
-                required
-              />
-            </div>
-
-            {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full px-6 py-3 bg-[#c9a959] text-[#1a1a2e] font-semibold rounded-lg hover:bg-[#d4b86a] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-6 border-t border-white/5">
-            <p className="text-[#a0a0b0] text-sm text-center">
-              Demo: broker@luxeestates.com / broker123
-            </p>
+      <div className="card">
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="email">Email:</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
-        </div>
-
-        <div className="mt-6 text-center">
-          <a href="/" className="text-[#c9a959] text-sm hover:underline">
-            Back to Home
-          </a>
-        </div>
+          
+          <div className="form-group">
+            <label htmlFor="password">Password:</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          
+          <button type="submit" disabled={loading} className="btn-primary">
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
+      </div>
+      
+      <div className="card">
+        <p>Demo credentials:</p>
+        <p><code>broker@luxeestates.com</code></p>
+        <p><code>broker123</code></p>
+      </div>
+      
+      <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+        <a href="/" style={{ color: '#666' }}>← Back to Home</a>
       </div>
     </div>
   );

@@ -1,19 +1,14 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
-
+/* Simple black and white professional theme */
 :root {
-  --primary: #1a1a2e;
-  --secondary: #16213e;
-  --accent: #c9a959;
-  --background: #0f0f1a;
-  --surface: #1f1f35;
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0b0;
-  --success: #4ade80;
-  --error: #f87171;
+  --background: #ffffff;
+  --foreground: #000000;
+  --muted: #f5f5f5;
+  --border: #e0e0e0;
 }
 
+/* Reset */
 * {
   margin: 0;
   padding: 0;
@@ -25,94 +20,230 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: system-ui, sans-serif;
   background-color: var(--background);
-  color: var(--text-primary);
+  color: var(--foreground);
   line-height: 1.6;
 }
 
-.font-serif {
-  font-family: 'Playfair Display', serif;
+/* Links */
+a {
+  color: var(--foreground);
+  text-decoration: underline;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Playfair Display', serif;
+a:hover {
+  opacity: 0.8;
+}
+
+/* Buttons */
+button, .btn {
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button:hover, .btn:hover {
+  background-color: var(--muted);
+}
+
+/* Primary button (for important actions) */
+button.primary, .btn-primary {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+button.primary:hover, .btn-primary:hover {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+/* Inputs */
+input, textarea, select {
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--foreground);
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  text-align: left;
+}
+
+th {
+  background-color: var(--muted);
   font-weight: 600;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Header/Footer */
+header, footer {
+  text-align: center;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+}
+
+/* Navigation */
+nav {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+nav a {
+  margin: 0 1rem;
+  font-weight: 500;
+}
+
+/* Forms */
+form {
+  display: grid;
+  gap: 1rem;
+  max-width: 600px;
+}
+
+form label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+/* Form groups */
+.form-group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+}
+
+/* Dashboard */
+.dashboard {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.dashboard-card {
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.dashboard-card h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-card .value {
+  font-size: 2rem;
+  font-weight: 600;
+  display: block;
+  margin: 0.5rem 0;
+}
+
+/* Property card */
+.property-card {
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.property-card img {
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 1rem;
+}
+
+.property-card h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.25rem;
+}
+
+.property-card .price {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0.5rem 0;
+  display: block;
+}
+
+.property-card .details {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+
+/* Listings */
+.property-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .property-list {
+    grid-template-columns: repeat(2, 1fr);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+@media (min-width: 1024px) {
+  .property-list {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
+/* Responsive */
+@media (max-width: 640px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  
+  .property-list {
+    grid-template-columns: 1fr;
   }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
+  
+  .container {
+    padding: 0.5rem;
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
+  
+  header, footer {
+    padding: 1rem 0;
   }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.6s ease-out forwards;
-}
-
-.animate-slideUp {
-  animation: slideUp 0.8s ease-out forwards;
-}
-
-.animate-scaleIn {
-  animation: scaleIn 0.4s ease-out forwards;
-}
-
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-400 { animation-delay: 400ms; }
-.delay-500 { animation-delay: 500ms; }
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--background);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--surface);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-::selection {
-  background: var(--accent);
-  color: var(--primary);
-}
-
-input, select, textarea, button {
-  font-family: inherit;
 }

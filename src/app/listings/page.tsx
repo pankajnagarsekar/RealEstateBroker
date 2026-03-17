@@ -1,187 +1,105 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import PropertyCard from '@/components/PropertyCard';
-import FilterPanel, { FilterState } from '@/components/FilterPanel';
-import { properties, filterProperties } from '@/data/properties';
+import { useState } from 'react';
+import Link from 'next/link';
+import { properties as allProperties } from '@/data/properties';
 import { Property } from '@/data/types';
 
-function ListingsContent() {
-  const searchParams = useSearchParams();
-  const [filteredProperties, setFilteredProperties] = useState<Property[]>(properties);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [sortBy, setSortBy] = useState('newest');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 6;
+export default function ListingsPage() {
+  const [properties, setProperties] = useState<Property[]>(allProperties);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
 
-  useEffect(() => {
-    const type = searchParams.get('type') || undefined;
-    const city = searchParams.get('city') || undefined;
-    const status = searchParams.get('status') || undefined;
-    
-    let filtered = filterProperties({ type, city, status });
-    
-    if (sortBy === 'price-asc') {
-      filtered = [...filtered].sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-desc') {
-      filtered = [...filtered].sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'newest') {
-      filtered = [...filtered].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const filteredProperties = properties.filter(p => {
+    const matchesSearch = p.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.city.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = !filterStatus || p.status === filterStatus;
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleDelete = (id: string) => {
+    if (window.confirm('Are you sure you want to delete this property?')) {
+      setProperties(properties.filter(p => p.id !== id));
     }
-    
-    setFilteredProperties(filtered);
-    setCurrentPage(1);
-  }, [searchParams, sortBy]);
-
-  const handleFilterChange = (filters: FilterState) => {
-    let filtered = properties.filter(p => {
-      if (filters.type && p.propertyType !== filters.type) return false;
-      if (filters.status && p.status !== filters.status) return false;
-      if (filters.minPrice && p.price < filters.minPrice) return false;
-      if (filters.maxPrice && p.price > filters.maxPrice) return false;
-      if (filters.bedrooms && p.bedrooms < filters.bedrooms) return false;
-      if (filters.bathrooms && p.bathrooms < filters.bathrooms) return false;
-      if (filters.amenities?.length) {
-        const hasAllAmenities = filters.amenities.every(a => p.amenities.includes(a));
-        if (!hasAllAmenities) return false;
-      }
-      return true;
-    });
-
-    if (sortBy === 'price-asc') {
-      filtered = filtered.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-desc') {
-      filtered = filtered.sort((a, b) => b.price - a.price);
-    }
-
-    setFilteredProperties(filtered);
-    setCurrentPage(1);
   };
 
-  const totalPages = Math.ceil(filteredProperties.length / itemsPerPage);
-  const paginatedProperties = filteredProperties.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const statuses = ['new', 'in-process', 'sold', 'for-sale', 'for-rent'];
 
   return (
-    <div className="min-h-screen pt-20">
-      <div className="bg-[#1a1a2e] py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-serif text-white mb-4">
-            Property <span className="text-[#c9a959]">Listings</span>
-          </h1>
-          <p className="text-[#a0a0b0]">
-            Browse our collection of {filteredProperties.length} luxury properties
-          </p>
-        </div>
+    <div className="container">
+      <h1>Property Listings</h1>
+      
+      <div className="card">
+        <h2>All Properties</h2>
+        <p>Total: {properties.length}</p>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="lg:w-1/4">
-            <FilterPanel onFilterChange={handleFilterChange} />
+      <div className="card">
+        <h2>Filter Properties</h2>
+        <form>
+          <div className="form-group">
+            <label htmlFor="search">Search:</label>
+            <input
+              id="search"
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search by title, address, or city..."
+            />
           </div>
+          
+          <div className="form-group">
+            <label htmlFor="status">Status:</label>
+            <select id="status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+              <option value="">All Statuses</option>
+              {statuses.map(status => (
+                <option key={status} value={status}>
+                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </form>
+      </div>
 
-          <div className="lg:w-3/4">
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-4">
-                <span className="text-[#a0a0b0] text-sm">
-                  Showing {paginatedProperties.length} of {filteredProperties.length} properties
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-4 py-2 bg-[#1f1f35] border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-[#c9a959]"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                </select>
-
-                <div className="flex items-center gap-1 bg-[#1f1f35] rounded-lg p-1">
-                  <button
-                    onClick={() => setViewMode('grid')}
-                    className={`p-2 rounded ${viewMode === 'grid' ? 'bg-[#c9a959] text-[#1a1a2e]' : 'text-white'}`}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                    </svg>
-                  </button>
-                  <button
-                    onClick={() => setViewMode('list')}
-                    className={`p-2 rounded ${viewMode === 'list' ? 'bg-[#c9a959] text-[#1a1a2e]' : 'text-white'}`}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                  </button>
+      <div className="card">
+        <h2>Properties ({filteredProperties.length})</h2>
+        
+        {filteredProperties.length === 0 ? (
+          <p>No properties match your filters.</p>
+        ) : (
+          <div className="property-list">
+            {filteredProperties.map((property) => (
+              <div key={property.id} className="property-card">
+                {property.images[0] && (
+                  <img 
+                    src={property.images[0]} 
+                    alt={property.title}
+                    style={{ maxHeight: '200px', objectFit: 'cover' }}
+                  />
+                )}
+                <h3>{property.title}</h3>
+                <div className="price">
+                  ${property.price.toLocaleString()}{property.priceType === 'rent' ? '/mo' : ''}
+                </div>
+                <div className="details">
+                  {property.address}, {property.city}, {property.state} {property.zipCode}<br/>
+                  {property.bedrooms} bed • {property.bathrooms} bath • {property.sqft.toLocaleString()} sqft<br/>
+                  Built: {property.yearBuilt} • Status: {property.status}
+                </div>
+                <div className="actions">
+                  <Link href={`/listings/${property.id}`}>View</Link>
+                  <span> | </span>
+                  <Link href={`/portal/properties/${property.id}`}>Edit</Link>
+                  <span> | </span>
+                  <button onClick={() => handleDelete(property.id)}>Delete</button>
                 </div>
               </div>
-            </div>
-
-            {paginatedProperties.length === 0 ? (
-              <div className="text-center py-20">
-                <svg className="w-16 h-16 mx-auto text-[#a0a0b0] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <h3 className="text-white text-xl font-semibold mb-2">No Properties Found</h3>
-                <p className="text-[#a0a0b0]">Try adjusting your filters to find more properties</p>
-              </div>
-            ) : (
-              <div className={`grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
-                {paginatedProperties.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
-                ))}
-              </div>
-            )}
-
-            {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-12">
-                <button
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="px-4 py-2 bg-[#1f1f35] border border-white/10 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed hover:border-[#c9a959] transition-colors"
-                >
-                  Previous
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-10 h-10 rounded-lg font-medium transition-colors ${
-                      currentPage === page
-                        ? 'bg-[#c9a959] text-[#1a1a2e]'
-                        : 'bg-[#1f1f35] border border-white/10 text-white hover:border-[#c9a959]'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
-                <button
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className="px-4 py-2 bg-[#1f1f35] border border-white/10 rounded-lg text-white disabled:opacity-50 disabled:cursor-not-allowed hover:border-[#c9a959] transition-colors"
-                >
-                  Next
-                </button>
-              </div>
-            )}
+            ))}
           </div>
-        </div>
+        )}
       </div>
     </div>
-  );
-}
-
-export default function ListingsPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen pt-20 flex items-center justify-center"><div className="text-white">Loading...</div></div>}>
-      <ListingsContent />
-    </Suspense>
   );
 }

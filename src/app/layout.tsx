@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "LuxeEstates | Luxury Real Estate",
-  description: "Discover exceptional luxury properties with LuxeEstates. Your trusted partner in premium real estate.",
+  title: "Property Manager",
+  description: "Simple property management for brokers",
 };
 
 export default function RootLayout({
@@ -15,12 +13,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+      <body>
+        {children}
       </body>
     </html>
   );
